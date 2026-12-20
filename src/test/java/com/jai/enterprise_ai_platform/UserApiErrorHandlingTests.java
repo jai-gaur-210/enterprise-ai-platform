@@ -144,6 +144,30 @@ class UserApiErrorHandlingTests {
                 .andExpect(jsonPath("$.validationErrors").isEmpty());
     }
 
+    @Test
+    void updateMissingUserReturnsNotFound() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(userService.update(eq(id), any(UserRequest.class))).thenReturn(Optional.empty());
+
+        mockMvc.perform(put("/api/users/{id}", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Test User\",\"email\":\"test@example.com\",\"password\":\"password123\"}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("User with id '" + id + "' was not found"));
+    }
+
+    @Test
+    void deleteMissingUserReturnsNotFound() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(userService.deleteById(id)).thenReturn(false);
+
+        mockMvc.perform(delete("/api/users/{id}", id))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("User with id '" + id + "' was not found"));
+    }
+
     private static User user() {
         User user = new User();
         user.setId(UUID.randomUUID());
